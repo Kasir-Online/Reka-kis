@@ -1,0 +1,23 @@
+{
+  "name": "Laporan Gaji PT KIS",
+  "short_name": "Gaji KIS",
+  "description": "Aplikasi laporan gaji PT KIS",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF8DC",
+  "theme_color": "#FF8C00",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/Kasir-Online/logo-kis-new/refs/heads/main/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://raw.githubusercontent.com/Kasir-Online/logo-kis-new/refs/heads/main/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

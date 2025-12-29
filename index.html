@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Laporan Gaji PT KIS</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FF8C00">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<style>
+body{margin:0;font-family:Arial;background:#FFF8DC}
+h1,h3{text-align:center;margin:8px 0}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,#FF8C00,#ffb347);
+  color:#fff;
+  padding:20px 40px;   /* Lebih tebal & lebar */
+  font-weight:900;
+  border-radius:999px;
+  margin:20px auto;    /* Jarak atas-bawah lebih lega */
+  text-align:center;
+  display:block;       /* pastikan bisa pakai width penuh */
+  width:auto;          /* agar mengikuti padding dan teks */
+  box-shadow:
+    inset 0 2px 6px rgba(255,255,255,.6),
+    0 8px 18px rgba(0,0,0,.35);
+}
+
+header h1{
+  margin:0;
+  font-size:24px;      /* lebih besar dan proporsional */
+  line-height:1.2;
+}
+@media (max-width:600px){
+  header{
+    padding:10px 18px;
+  }
+}
+header h1{
+  margin:0;
+  font-size:18px;   /* 🔽 dari besar jadi proporsional */
+  line-height:1.2;
+}
+
+/* MENU PIL 3D */
+.menu{
+  display:flex;
+  gap:10px;
+  padding:10px;
+  justify-content:center;
+  margin:10px;
+  background:#FFF8DC;
+  border-radius:18px;
+  box-shadow:inset 0 2px 4px rgba(255,255,255,.9),0 6px 12px rgba(0,0,0,.12);
+}
+.menu button{
+  border:none;
+  padding:10px 18px;
+  border-radius:999px;
+  background:linear-gradient(145deg,#98FB98,#90EE90);
+  color:#145214;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 4px 0 #5fae5f,0 8px 14px rgba(0,0,0,.25);
+  transition:.12s;
+}
+.menu button:hover{background:linear-gradient(145deg,#FFB347,#FF8C00);color:#fff}
+.menu button:active{transform:translateY(4px);box-shadow:0 1px 0 #5fae5f,0 3px 6px rgba(0,0,0,.2)}
+.menu button.aktif{
+  background:linear-gradient(145deg,#FF8C00,#ff6a00);
+  color:#fff;
+  box-shadow:0 3px 0 #cc5a00,0 6px 12px rgba(0,0,0,.3);
+}
+
+/* KONTEN */
+.konten{display:none;padding:12px}
+.konten.aktif{display:block}
+
+/* BOX */
+.box{
+  background:#FFF8DC;
+  padding:12px;
+  border-radius:22px;
+  margin-bottom:10px;
+  box-shadow:0 4px 0 #e0d3b8,0 10px 22px rgba(0,0,0,0.25);
+}
+
+/* FORM */
+input,button{width:100%;padding:10px;margin:5px 0;box-sizing:border-box}
+input{
+  border:none;
+  border-radius:18px;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,0.15),0 3px 0 #e5e5e5;
+}
+button{
+  border:none;
+  border-radius:22px;
+  background:#FF8C00;
+  color:#fff;
+  font-weight:800;
+  box-shadow:0 4px 0 #cc7000,0 10px 22px rgba(0,0,0,0.3);
+}
+button.edit{background:#90EE90;color:#000}
+button.hapus{background:#ff6b6b}
+
+/* TABLE – MUNGIL */
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:#fff;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 4px 0 #e0d3b8,0 10px 22px rgba(0,0,0,0.25);
+}
+th,td{
+  border:1px solid #bbb;
+  padding:4px 6px;
+  font-size:12px;
+  line-height:1.2;
+  text-align:center;
+  vertical-align:middle;
+}
+th{background:#FF8C00;color:#fff}
+.total{background:#98FB98;font-weight:900}
+
+/* tanggal rapi */
+#rekapan td:first-child{white-space:nowrap}
+
+/* tombol aksi kecil */
+.aksi button{
+  padding:3px 6px;
+  font-size:11px;
+  border-radius:999px;
+}
+
+/* PRINT */
+@media print{
+  body{background:#fff!important;color:#000!important;font-size:11pt}
+  h1,h3{color:#000!important;font-weight:900}
+  table{border:2px solid #000!important}
+  th{background:#000!important;color:#fff!important}
+  td{border:1px solid #000!important}
+  button,.menu,.aksi{display:none!important}
+  *{box-shadow:none!important;border-radius:0!important}
+}
+@page{
+  size:A4;
+  margin:12mm 10mm; /* 🔴 bikin konten tidak melebar */
+}
+@media print{
+  *{
+    color:#000 !important;
+    background:#fff !important;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+}
+@media print{
+  th{
+    background:#e0e0e0 !important;
+    color:#000 !important;
+    font-weight:900;
+  }
+}
+/* RAPATKAN & SEJAJARKAN ISI TABEL REKAPAN */
+#rekapan th,
+#rekapan td{
+  vertical-align: middle !important;
+  line-height: 1.2 !important;
+}
+
+/* KHUSUS NOMINAL BIAR TENGAH SEMPURNA */
+#rekapan td:nth-child(5){
+  white-space: nowrap;
+}
+.rekap-bulanan td.kanan{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+}
+
+.aksi-mini button{
+  font-size:11px;
+  padding:2px 8px;
+  border-radius:999px;
+}
+
+.aksi-mini .hapus{
+  background:#ff6b6b;
+  color:#fff;
+}
+
+/* tombol tidak ikut print */
+@media print{
+  .aksi-mini{display:none!important}
+}
+/* kolom kanan rapi */
+.td-nominal{
+  text-align:right;
+  padding:6px 8px;
+}
+
+/* angka sejajar dengan baris lain */
+.td-nominal .nilai{
+  font-weight:700;
+  line-height:1.2;
+  white-space:nowrap;
+}
+
+/* tombol di BARIS SENDIRI */
+.aksi-bawah{
+  display:flex;
+  justify-content:flex-end;
+  gap:6px;
+  margin-top:4px;
+}
+
+/* tombol kecil & imut */
+.aksi-bawah button{
+  font-size:10px;
+  padding:2px 8px;
+  border-radius:999px;
+}
+
+/* print bersih */
+@media print{
+  .aksi-bawah{display:none!important}
+}
+@media print {
+  body { background:#fff; color:#000; font-size:11pt; }
+  h1,h3 { color:#000; font-weight:900; }
+  table { border:2px solid #000; }
+  th { background:#000; color:#fff; }
+  td { border:1px solid #000; }
+  
+  /* Sembunyikan elemen yang tidak perlu dicetak */
+  input, button, .menu, .aksi, #box-tarif {
+    display: none !important;
+  }
+
+  /* Hilangkan shadow dan border-radius */
+  * { box-shadow:none!important; border-radius:0!important; }
+}
+header {
+  display: flex;
+  align-items: center; /* vertikal sejajar */
+  gap:12px;            /* jarak logo & text */
+  background: linear-gradient(135deg,#FF8C00,#ffb347);
+  color:#fff;
+  padding:14px 20px;
+  font-weight:900;
+  border-radius:999px;
+  margin:20px auto;
+  width:fit-content;
+  box-shadow:
+    inset 0 2px 6px rgba(255,255,255,.6),
+    0 8px 18px rgba(0,0,0,.35);
+}
+
+.logo-kis {
+  height:50px;
+  width:auto;
+}
+
+.header-text h1 {
+  margin:0;
+  font-size:24px;
+  line-height:1.2;
+}
+
+.tanggal-header {
+  font-size:12px;
+  opacity:.9;
+  margin-top:2px;
+}
+
+/* Responsive */
+@media (max-width:600px){
+  header {
+    flex-direction: column;
+    align-items: center;
+    text-align:center;
+    padding:10px 18px;
+  }
+  .logo-kis { height:40px; }
+}
+
+/* PRINT */
+@media print {
+  .logo-kis { display:inline-block; }
+  header {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    border-radius:0;
+    box-shadow:none;
+    background:none; /* optional biar PDF bersih */
+    color:#000;
+  }
+}
+/* HEADER FIX ABSOLUT */
+.header-bar{
+  display:grid;
+  grid-template-columns:56px 1fr;
+  grid-template-rows:1fr auto;
+
+  height:96px;                 /* 🔒 KUNCI TINGGI */
+  padding:12px 16px;
+
+  background:linear-gradient(135deg,#FF8C00,#ffb347);
+  border-radius:14px;
+  color:#fff;
+
+  box-shadow:
+    inset 0 2px 6px rgba(255,255,255,.6),
+    0 6px 14px rgba(0,0,0,.35);
+}
+
+/* LOGO */
+.logo-kis{
+  grid-row:1 / span 2;
+  align-self:center;           /* 🔒 CENTER PAKSA */
+  height:56px;
+}
+
+/* JUDUL */
+.judul-header{
+  margin:0;                    /* 🔥 WAJIB */
+  align-self:center;           /* 🔥 INI KUNCINYA */
+  text-align:center;
+  font-size:20px;
+  font-weight:900;
+  line-height:1;               /* 🔒 HILANGKAN OFFSET */
+}
+
+/* TANGGAL */
+.tanggal-header{
+  grid-column:2;
+  align-self:end;
+  font-size:12px;
+  opacity:.9;
+  text-align:right;
+}
+
+/* MOBILE */
+@media (max-width:600px){
+  .header-bar{
+    height:auto;
+    grid-template-columns:1fr;
+    grid-template-rows:auto auto auto;
+    text-align:center;
+  }
+  .logo-kis{margin:auto}
+  .tanggal-header{text-align:center}
+}
+
+/* PRINT */
+@media print{
+  .header-bar{
+    background:#fff;
+    color:#000;
+    box-shadow:none;
+  }
+}
+header{
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.menu{
+  position: sticky;
+  top: 90px;        /* sesuaikan tinggi header */
+  z-index: 90;
+}
+</style>
+</head>
+
+<body>
+
+<header class="header-bar">
+  <img
+    src="https://raw.githubusercontent.com/Kasir-Online/logo-kis-new/refs/heads/main/logo.png"
+    alt="Logo PT KIS"
+    class="logo-kis"
+  >
+
+  <h1 class="judul-header">LAPORAN GAJI PT KIS</h1>
+
+  <div class="tanggal-header" id="tglHeader"></div>
+</header>
+<div class="box" id="box-tarif" style="max-width:300px;margin:10px auto;">
+  <input type="number" id="tarifJam" placeholder="Gaji per jam">
+  <button onclick="simpanTarif()">Simpan Tarif Gaji</button>
+  <hr style="border:none;border-top:1px dashed #ccc;margin:10px 0">
+</div>
+
+<div class="menu">
+  <button class="aktif" onclick="bukaTab('input',this)">Input</button>
+  <button onclick="bukaTab('potongan',this)">Potongan</button>
+  <button onclick="bukaTab('rekapan',this)">Rekapan</button>
+</div>
+
+<div id="input" class="konten aktif">
+  <div class="box">
+    <input type="date" id="tanggal">
+    <input type="number" id="jam" placeholder="Jam kerja">
+    <input type="number" id="lembur" placeholder="Lembur">
+    <button onclick="simpan()">Simpan</button>
+  </div>
+</div>
+
+<div id="potongan" class="konten">
+  <div class="box">
+    <input type="number" id="bpjs" placeholder="BPJS">
+    <input type="number" id="kasbon" placeholder="Kasbon">
+    <button onclick="simpanPotongan()">Simpan Potongan</button>
+  </div>
+</div>
+
+<div id="rekapan" class="konten">
+  <h3>Rekapan Harian</h3>
+  <table>
+<thead>
+  <tr>
+    <th>Tanggal</th>
+    <th>Hari</th>
+    <th>Jam</th>
+    <th>Lembur</th>
+    <th>Jumlah</th>
+    <th class="aksi">Aksi</th>
+  </tr>
+</thead>
+    <tbody id="data"></tbody>
+  </table>
+
+<h3>Rekapan Bulanan</h3>
+<table class="rekap-bulanan">
+  <tr>
+    <th>Total Gaji</th>
+    <td id="totalGaji">Rp 0</td>
+  </tr>
+
+<tr>
+  <th>BPJS</th>
+  <td class="td-nominal">
+    <div class="nilai" id="totalBpjs">Rp 0</div>
+    <div class="aksi-bawah">
+      <button onclick="editPotongan('bpjs')">Edit</button>
+      <button class="hapus" onclick="hapusPotongan('bpjs')">Hapus</button>
+    </div>
+  </td>
+</tr>
+
+<tr>
+  <th>Kasbon</th>
+  <td class="td-nominal">
+    <div class="nilai" id="totalKasbon">Rp 0</div>
+    <div class="aksi-bawah">
+      <button onclick="editPotongan('kasbon')">Edit</button>
+      <button class="hapus" onclick="hapusPotongan('kasbon')">Hapus</button>
+    </div>
+  </td>
+</tr>
+
+  <tr class="bersih">
+    <th>Sisa Bersih</th>
+    <td id="gajiBersih">Rp 0</td>
+  </tr>
+</table>
+
+  <br>
+  <button onclick="window.print()">Print / PDF</button>
+</div>
+<div style="padding:0 12px;margin-bottom:10px">
+  <button onclick="resetSemua()" style="background:#ff4d4d">
+    Reset Semua Data
+  </button>
+</div>
+
+<script>
+let tarif = Number(localStorage.getItem("tarifJam")) || 29300;
+let data=JSON.parse(localStorage.getItem("gaji"))||[];
+let potongan=JSON.parse(localStorage.getItem("potongan"))||{};
+let editIndex=-1;
+
+function bukaTab(id,btn){
+  document.querySelectorAll(".konten").forEach(k=>k.classList.remove("aktif"));
+  document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("aktif"));
+  document.getElementById(id).classList.add("aktif");
+  btn.classList.add("aktif");
+}
+
+const rupiah=n=>"Rp "+(n||0).toLocaleString("id-ID");
+
+/* TANGGAL 28/12/2025 */
+function formatTanggalID(t){
+  return new Date(t).toLocaleDateString("id-ID");
+}
+
+function simpan(){
+  if(!tanggal.value) return alert("Tanggal wajib diisi");
+  const j=+jam.value||0,l=+lembur.value||0;
+  const item={t:tanggal.value,j,l,jumlah:(j+l)*tarif};
+  editIndex>=0?data[editIndex]=item:data.push(item);
+  editIndex=-1;
+  localStorage.setItem("gaji",JSON.stringify(data));
+  tanggal.value=jam.value=lembur.value="";
+  render();bukaTab("rekapan",document.querySelectorAll(".menu button")[2]);
+}
+function kosong(v){
+  return v ? v : "";
+}
+function hariID(t){
+  return new Date(t).toLocaleDateString("id-ID",{weekday:"long"});
+}
+
+function simpanPotongan(){
+  // ambil data lama dulu
+  let lama = JSON.parse(localStorage.getItem("potongan")) || {};
+
+  // update isinya, JANGAN ditimpa
+  lama.bpjs   = Number(bpjs.value || lama.bpjs || 0);
+  lama.kasbon = Number(kasbon.value || lama.kasbon || 0);
+
+  // simpan kembali
+  potongan = lama;
+  localStorage.setItem("potongan", JSON.stringify(potongan));
+
+  bpjs.value = "";
+  kasbon.value = "";
+
+  render();
+  bukaTab("rekapan", document.querySelector(".menu button:last-child"));
+}
+
+function render(){
+  let total = 0;
+  const tbody = document.getElementById("data");
+  tbody.innerHTML = "";
+
+  data.forEach((d,i)=>{
+    total += d.jumlah;
+
+    tbody.innerHTML += `
+    <tr>
+      <td>${formatTanggalID(d.t)}</td>
+      <td>${hariID(d.t)}</td>
+      <td>${kosong(d.j)}</td>
+      <td>${kosong(d.l)}</td>
+      <td>${rupiah(d.jumlah)}</td>
+      <td class="aksi">
+        <button class="edit" onclick="edit(${i})">Edit</button>
+        <button class="hapus" onclick="hapus(${i})">Hapus</button>
+      </td>
+    </tr>`;
+  });
+
+  totalGaji.innerText   = rupiah(total);
+  totalBpjs.innerText   = rupiah(potongan.bpjs || 0);
+  totalKasbon.innerText = rupiah(potongan.kasbon || 0);
+  gajiBersih.innerText  = rupiah(total - (potongan.bpjs || 0) - (potongan.kasbon || 0));
+}
+
+function edit(i){
+  const d=data[i];
+  tanggal.value=d.t;jam.value=d.j;lembur.value=d.l;
+  editIndex=i;bukaTab("input",document.querySelector(".menu button"));
+}
+function hapus(i){
+  if(confirm("Hapus data?")){
+    data.splice(i,1);
+    localStorage.setItem("gaji",JSON.stringify(data));
+    render();
+  }
+}
+render();
+function editPotongan(jenis){
+  bukaTab("potongan", document.querySelector(".menu button:nth-child(2)"));
+
+  if(jenis==="bpjs")   bpjs.value = potongan.bpjs || "";
+  if(jenis==="kasbon") kasbon.value = potongan.kasbon || "";
+}
+
+function editPotongan(jenis){
+  bukaTab("potongan", document.querySelector(".menu button:nth-child(2)"));
+  if(jenis==="bpjs")   bpjs.value = potongan.bpjs || "";
+  if(jenis==="kasbon") kasbon.value = potongan.kasbon || "";
+}
+
+function editPotongan(jenis){
+  bukaTab("potongan", document.querySelector(".menu button:nth-child(2)"));
+  if(jenis==="bpjs")   bpjs.value = potongan.bpjs || "";
+  if(jenis==="kasbon") kasbon.value = potongan.kasbon || "";
+}
+
+function hapusPotongan(jenis){
+  if(!confirm("Hapus "+jenis.toUpperCase()+"?")) return;
+  potongan[jenis]=0;
+  localStorage.setItem("potongan",JSON.stringify(potongan));
+  render();
+}
+function simpanTarif(){
+  const t = Number(tarifJam.value);
+  if(!t || t<=0) return alert("Tarif tidak valid");
+
+  tarif = t;
+  localStorage.setItem("tarifJam", tarif);
+  tarifJam.value = "";
+  alert("Tarif gaji per jam berhasil diubah");
+}
+document.getElementById("tglHeader").innerText =
+  new Date().toLocaleDateString("id-ID",{
+    weekday:"long",
+    day:"2-digit",
+    month:"2-digit",
+    year:"numeric"
+  });
+  function resetSemua(){
+  if(!confirm("Yakin reset SEMUA data?\n\n• Gaji harian\n• Potongan\n• Tarif per jam")) return;
+
+  localStorage.removeItem("gaji");
+  localStorage.removeItem("potongan");
+  localStorage.removeItem("tarifJam");
+
+  data = [];
+  potongan = {};
+  tarif = 29300; // default lagi
+
+  render();
+  alert("Semua data berhasil direset");
+}
+</script>
+
+</body>
+</html>
